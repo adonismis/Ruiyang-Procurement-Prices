@@ -116,7 +116,7 @@ function render() {
   const offset = (page - 1) * pageSize;
   byId('entries').replaceChildren(...filtered.slice(offset, offset + pageSize).map(rowFor));
   byId('result-count').textContent = `共 ${filtered.length} 筆`;
-  byId('mode-note').textContent = publicView ? '範例資料 · 虛構價格，供操作練習'
+  byId('mode-note').textContent = publicView ? '範例資料 · 虛構價格，供操作測試'
     : (storageAvailable ? '新臺幣未稅 · 紀錄儲存在此瀏覽器' : '目前無法讀取瀏覽器的採購紀錄。');
   addButton.hidden = publicView || !storageAvailable;
   const empty = byId('empty-results');
