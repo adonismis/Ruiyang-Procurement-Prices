@@ -33,7 +33,7 @@ const pageSize = 15;
 let records = [];
 let storedValue = null;
 let storageAvailable = true;
-let publicView = true;
+
 let page = 1;
 let editedIndex = null;
 let opener;
@@ -74,12 +74,10 @@ function totalLabel(price, quantity) {
 
 function rowFor({ record, index }) {
   const item = items.get(record.code);
-  const name = item?.name ?? record.code;
+  const name = record.itemName || item?.name || record.code;
   const row = document.createElement('tr');
   const title = document.createElement('td');
-  if (publicView) {
-    title.textContent = name;
-  } else if (!storageAvailable || !item) {
+  if (index === null || !storageAvailable) {
     title.textContent = name;
   } else {
     const button = element('button', name, 'item-link');
@@ -99,26 +97,25 @@ function rowFor({ record, index }) {
 
 function render() {
   const terms = normalized(search.value).trim().split(/\s+/).filter(Boolean);
-  const source = publicView ? publicRecords : records;
+  const source = [...records.map((record, index) => ({ record, index })), ...publicRecords.map(record => ({ record, index: null }))];
   const invalidRange = fromDate.value && toDate.value && fromDate.value > toDate.value;
-  const filtered = invalidRange ? [] : source.map((record, index) => ({ record, index })).filter(({ record }) => {
+  const filtered = invalidRange ? [] : source.filter(({ record }) => {
     const item = items.get(record.code);
-    const searchable = normalized([item?.name, item?.spec, item?.category, record.code, record.model, record.supplier, record.site].join(' '));
+    const searchable = normalized([record.itemName, item?.name, item?.spec, item?.category, record.code, record.model, record.supplier, record.site].join(' '));
     return (!siteFilter.value || (({ '北部1處': '北區1處', '中部1處': '中區1處', '南部1處': '南區1處' })[record.site] ?? record.site) === siteFilter.value)
       && (!fromDate.value || record.date >= fromDate.value)
       && (!toDate.value || record.date <= toDate.value)
       && terms.every((term) => searchable.includes(term));
   });
-  if (!publicView) filtered.sort((a, b) => b.record.date.localeCompare(a.record.date) || b.index - a.index);
+
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   page = Math.min(page, pageCount);
   const offset = (page - 1) * pageSize;
   byId('entries').replaceChildren(...filtered.slice(offset, offset + pageSize).map(rowFor));
   byId('result-count').textContent = `共 ${filtered.length} 筆`;
-  byId('mode-note').textContent = publicView ? '範例資料 · 虛構價格，供操作測試'
-    : (storageAvailable ? '新臺幣未稅 · 紀錄儲存在此瀏覽器' : '目前無法讀取瀏覽器的採購紀錄。');
-  addButton.hidden = publicView || !storageAvailable;
+  byId('mode-note').textContent = '範例資料 · 虛構價格，供操作測試。新增紀錄儲存在此瀏覽器。';
+  addButton.hidden = !storageAvailable;
   const empty = byId('empty-results');
   empty.hidden = filtered.length > 0;
   if (invalidRange) empty.textContent = '起日須早於或等於迄日。';
@@ -145,7 +142,7 @@ function taipeiDate() {
 }
 
 function updateForm() {
-  const item = items.get(fields.code.value);
+  const item = catalog.find(entry => normalized(entry.name) === normalized(fields.itemName.value.trim()));
   const spec = byId('item-spec');
   spec.hidden = !item;
   spec.textContent = item ? `${item.category} · 參考規格 ${item.spec} · 計價單位 ${item.unit}` : '';
@@ -158,7 +155,7 @@ function openEditor(index, button) {
   editedIndex = index;
   const record = index === null ? {} : records[index];
   form.reset();
-  fields.code.value = record.code ?? '';
+  fields.itemName.value = record.itemName || items.get(record.code)?.name || '';
   fields.model.value = record.model ?? '';
   fields.site.value = ({ '北部1處': '北區1處', '中部1處': '中區1處', '南部1處': '南區1處' })[record.site] ?? record.site ?? '';
   fields.date.value = record.date ?? taipeiDate();
@@ -169,6 +166,7 @@ function openEditor(index, button) {
   byId('dialog-title').textContent = index === null ? '新增採購紀錄' : '編輯採購紀錄';
   deleteButton.hidden = index === null;
   saveStatus.textContent = '';
+  updateSuggestions();
   updateForm();
   dialog.showModal();
 }
@@ -192,16 +190,21 @@ function save(nextRecords) {
   if (!opener?.isConnected) addButton.focus();
 }
 
-for (const category of new Set(catalog.map((item) => item.category))) {
-  const group = document.createElement('optgroup');
-  group.label = category;
-  for (const item of catalog.filter((entry) => entry.category === category)) {
-    group.append(option(item.name + '｜' + item.spec, item.code));
+function updateSuggestions() {
+  const history = [...publicRecords, ...records];
+  const itemName = normalized(fields.itemName.value.trim());
+  const values = {
+    'item-options': [...catalog.map(item => item.name), ...records.map(record => record.itemName || items.get(record.code)?.name)],
+    'model-options': history.filter(record => normalized(record.itemName || items.get(record.code)?.name || '') === itemName).map(record => record.model),
+    'site-options': [...sites, ...records.map(record => record.site)],
+    'supplier-options': history.map(record => record.supplier),
+  };
+  for (const [id, entries] of Object.entries(values)) {
+    byId(id).replaceChildren(...[...new Set(entries.filter(Boolean))].map(value => option(value, value)));
   }
-  fields.code.append(group);
 }
 
-for (const site of sites) fields.site.append(option(site, site));
+siteFilter.replaceChildren(option('全部場區', ''), ...sites.map(site => option(site, site)));
 
 function resetPage() {
   page = 1;
@@ -210,30 +213,6 @@ function resetPage() {
 
 search.addEventListener('input', resetPage);
 for (const filter of [siteFilter, fromDate, toDate]) filter.addEventListener('change', resetPage);
-
-function switchView(showPublic) {
-  publicView = showPublic;
-  byId('reference-view').setAttribute('aria-pressed', String(publicView));
-  byId('local-view').setAttribute('aria-pressed', String(!publicView));
-  byId('model-column').textContent = '型號';
-  byId('site-column').textContent = '場區';
-  byId('date-column').textContent = '購買日期';
-  search.placeholder = publicView ? '搜尋品項、規格或供應商' : '搜尋品項、型號或供應商';
-  search.labels[0].querySelector('span').textContent = search.placeholder;
-  siteFilter.labels[0].querySelector('span').textContent = '篩選場區';
-  siteFilter.replaceChildren(option('全部場區', ''),
-    ...sites.map(site => option(site, site)));
-  search.value = fromDate.value = toDate.value = '';
-  resetPage();
-}
-
-byId('reference-view').addEventListener('click', () => {
-  if (!publicView) switchView(true);
-});
-
-byId('local-view').addEventListener('click', () => {
-  if (publicView) switchView(false);
-});
 
 byId('previous').addEventListener('click', () => {
   page -= 1;
@@ -249,12 +228,13 @@ byId('next').addEventListener('click', () => {
 
 addButton.addEventListener('click', () => openEditor(null, addButton));
 form.addEventListener('input', updateForm);
-fields.code.addEventListener('change', updateForm);
+fields.itemName.addEventListener('input', updateSuggestions);
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (publicView || !form.reportValidity()) return;
+  if (!form.reportValidity()) return;
   const record = {
-    code: fields.code.value,
+    code: catalog.find(item => normalized(item.name) === normalized(fields.itemName.value.trim()))?.code || '',
+    itemName: fields.itemName.value.trim(),
     model: fields.model.value.trim(),
     site: fields.site.value,
     date: fields.date.value,
@@ -275,4 +255,4 @@ deleteButton.addEventListener('click', () => {
   }
 });
 
-switchView(true);
+render();

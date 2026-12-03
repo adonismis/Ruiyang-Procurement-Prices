@@ -14,17 +14,14 @@
   <header class="site-header">
     <div class="shell header-inner">
       <span class="brand"><span class="brand-mark" aria-hidden="true">睿</span> 睿洋機電工程</span>
-      <div class="view-switch" role="group" aria-label="價格資料來源">
-        <button class="mode" id="reference-view" type="button" aria-pressed="true">範例資料</button>
-        <button class="mode" id="local-view" type="button" aria-pressed="false">我的採購</button>
-      </div>
+
     </div>
   </header>
   <main class="shell">
     <section class="records" aria-labelledby="page-title">
       <div class="records-heading">
         <h1 id="page-title">採購歷史價格查詢</h1>
-        <button class="primary" id="add-record" type="button" hidden>新增紀錄</button>
+        <button class="primary" id="add-record" type="button">新增紀錄</button>
       </div>
       <div class="toolbar">
         <label class="search">
@@ -66,15 +63,14 @@
     </div>
     <form id="record-form" class="record-form">
       <label>品項
-        <select name="code" id="item-select" required>
-          <option value="">選擇品項</option>
-        </select>
+        <input name="itemName" list="item-options" autocomplete="off" required>
+        <datalist id="item-options"></datalist>
       </label>
       <p id="item-spec" class="field-note" hidden></p>
       <div class="form-grid">
-        <label>型號<input name="model" maxlength="100" placeholder="選填"></label>
-        <label>供應商<input name="supplier" maxlength="80" placeholder="選填"></label>
-        <label>場區<select name="site" id="site-select" required><option value="">選擇場區</option></select></label>
+        <label>型號<input name="model" list="model-options" maxlength="100" autocomplete="off" placeholder="選填"><datalist id="model-options"></datalist></label>
+        <label>供應商<input name="supplier" list="supplier-options" maxlength="80" autocomplete="off" placeholder="選填"><datalist id="supplier-options"></datalist></label>
+        <label>場區<input name="site" list="site-options" maxlength="80" autocomplete="off" required><datalist id="site-options"></datalist></label>
         <label>購買日期<input name="date" type="date" required></label>
         <label>單價（NT$，未稅）<input id="price" name="price" type="number" min="0.01" max="999999999.99" step="0.01" inputmode="decimal" required></label>
         <label>數量<input id="quantity" name="quantity" type="number" min="0.001" max="99999.999" step="0.001" inputmode="decimal" required></label>
