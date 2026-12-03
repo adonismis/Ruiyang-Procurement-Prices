@@ -18,87 +18,73 @@
     </div>
   </header>
   <main class="shell">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <h1 id="page-title">採購歷史價格查詢</h1>
-        <p id="mode-note">點選品項查詢歷史單價或新增紀錄。紀錄僅儲存在目前瀏覽器。</p>
+    <section class="records" aria-label="採購紀錄">
+      <div class="toolbar">
+        <label class="search">
+          <span class="visually-hidden">搜尋品項、型號或分類</span>
+          <input id="search" type="search" placeholder="搜尋品項、型號或分類" autocomplete="off">
+        </label>
+        <label class="site-filter">
+          <span class="visually-hidden">篩選案場</span>
+          <select id="site-filter"><option value="">全部案場</option></select>
+        </label>
+        <label class="date-filter">起日<input id="from-date" type="date"></label>
+        <label class="date-filter">迄日<input id="to-date" type="date"></label>
+        <button class="primary add" id="add-record" type="button">新增紀錄</button>
       </div>
-      <dl class="overview">
-        <div><dt>採購品項</dt><dd id="total-items"></dd></div>
-        <div><dt>工程分類</dt><dd id="total-categories"></dd></div>
-        <div><dt id="total-records-label">已記錄筆數</dt><dd id="total-records"></dd></div>
-      </dl>
-    </section>
-    <div class="directory">
-      <aside class="sidebar" aria-labelledby="categories-title">
-        <h2 id="categories-title">工程分類</h2>
-        <div id="categories" class="categories"></div>
-      </aside>
-      <section class="results" aria-labelledby="results-title">
-        <div class="results-header">
-          <div class="results-title">
-            <h2 id="results-title">採購品項</h2>
-            <p id="result-count" role="status"></p>
-          </div>
-          <label class="search">
-            <span class="visually-hidden">搜尋品項、規格或編號</span>
-            <input id="search" type="search" placeholder="搜尋品項、規格或編號" autocomplete="off">
-          </label>
-        </div>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr><th scope="col">品項</th><th scope="col">參考規格</th><th scope="col">單位</th><th scope="col" class="numeric">最近單價</th></tr>
-            </thead>
-            <tbody id="items"></tbody>
-          </table>
-        </div>
-        <p id="empty-results" class="empty" hidden>找不到符合的品項，請更換關鍵字或分類。</p>
-        <nav class="pagination" id="pagination" aria-label="品項分頁">
-          <button type="button" class="secondary" id="previous">上一頁</button>
-          <span id="page-number"></span>
-          <button type="button" class="secondary" id="next">下一頁</button>
-        </nav>
-      </section>
-    </div>
-  </main>
-  <dialog id="details" aria-labelledby="item-title">
-    <div class="dialog-header">
-      <div>
-        <p class="item-meta" id="item-meta"></p>
-        <h2 id="item-title"></h2>
-        <p class="spec" id="item-spec"></p>
+      <div class="record-status">
+        <p id="result-count" role="status"></p>
+        <p id="mode-note"></p>
       </div>
-      <form method="dialog"><button type="submit" class="secondary">關閉</button></form>
-    </div>
-    <div class="dialog-body">
-      <h3>歷史單價</h3>
-      <p id="record-context"></p>
-      <div class="date-filters">
-        <label>起日<input id="from-date" type="date"></label>
-        <label>迄日<input id="to-date" type="date"></label>
-      </div>
-      <p id="history-status" class="quiet" role="status"></p>
-      <div class="table-wrapper">
-        <table id="history-table" hidden>
-          <thead><tr><th scope="col">日期</th><th scope="col">供應商</th><th scope="col" class="numeric">單價</th><th scope="col">備註</th><th scope="col" id="action-column"><span class="visually-hidden">操作</span></th></tr></thead>
-          <tbody id="history"></tbody>
+      <div class="table-wrapper" role="region" aria-label="採購紀錄列表" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">品項</th><th scope="col">型號</th><th scope="col">分類</th><th scope="col">案場</th><th scope="col">購買日期</th><th scope="col" class="numeric">單價</th><th scope="col" class="numeric">數量</th><th scope="col" class="numeric">總價</th></tr>
+          </thead>
+          <tbody id="entries"></tbody>
         </table>
       </div>
-      <form id="record-form" class="record-form">
-        <h3>新增價格紀錄</h3>
-        <div class="form-grid">
-          <label>採購日期<input name="date" type="date" required></label>
-          <label>單價（NT$，未稅）<input name="price" type="number" min="0.01" max="999999999.99" step="0.01" inputmode="decimal" required></label>
-          <label>供應商<input name="supplier" maxlength="80" placeholder="選填"></label>
-          <label>備註<input name="note" maxlength="160" placeholder="選填，例如品牌與型號"></label>
-        </div>
-        <div class="save-row">
-          <button type="submit" class="primary">儲存紀錄</button>
-          <p id="save-status" role="status"></p>
-        </div>
-      </form>
+      <p id="empty-results" class="empty" hidden></p>
+      <nav class="pagination" id="pagination" aria-label="採購紀錄分頁" hidden>
+        <button type="button" class="secondary" id="previous">上一頁</button>
+        <span id="page-number"></span>
+        <button type="button" class="secondary" id="next">下一頁</button>
+      </nav>
+    </section>
+  </main>
+  <dialog id="record-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <h2 id="dialog-title">新增採購紀錄</h2>
+      <form method="dialog"><button type="submit" class="secondary">關閉</button></form>
     </div>
+    <form id="record-form" class="record-form">
+      <label>品項
+        <select name="code" id="item-select" required>
+          <option value="">選擇品項</option>
+        </select>
+      </label>
+      <p id="item-spec" class="field-note" hidden></p>
+      <div class="form-grid">
+        <label>型號<input name="model" maxlength="100" placeholder="選填"></label>
+        <label>案場<select name="site" id="site-select" required><option value="">選擇案場</option></select></label>
+        <label>購買日期<input name="date" type="date" required></label>
+        <label>單價（NT$，未稅）<input id="price" name="price" type="number" min="0.01" max="999999999.99" step="0.01" inputmode="decimal" required></label>
+        <label>數量<input id="quantity" name="quantity" type="number" min="0.001" max="99999.999" step="0.001" inputmode="decimal" required></label>
+        <div class="total-field"><span>總價（NT$，未稅）</span><output id="form-total" for="price quantity">—</output></div>
+      </div>
+      <details class="record-notes">
+        <summary>供應商與備註</summary>
+        <div class="form-grid">
+          <label>供應商<input name="supplier" maxlength="80"></label>
+          <label>備註<input name="note" maxlength="160"></label>
+        </div>
+      </details>
+      <div class="save-row">
+        <button type="submit" class="primary">儲存紀錄</button>
+        <button type="button" class="remove" id="remove-record" hidden>刪除紀錄</button>
+        <p id="save-status" role="status"></p>
+      </div>
+    </form>
   </dialog>
 </body>
 </html>
