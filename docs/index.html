@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="睿洋機電與空調工程採購品項及歷史價格查詢。">
+  <meta name="theme-color" content="#142b28">
+  <title>採購歷史價格查詢｜睿洋機電工程</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">睿</span> 睿洋機電工程</span>
+      <button class="mode" id="demo-toggle" type="button" aria-pressed="false">示範資料</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">採購歷史價格查詢</h1>
+        <p id="mode-note">點選品項查詢歷史單價或新增紀錄。紀錄僅儲存在目前瀏覽器。</p>
+      </div>
+      <dl class="overview">
+        <div><dt>採購品項</dt><dd id="total-items"></dd></div>
+        <div><dt>工程分類</dt><dd id="total-categories"></dd></div>
+        <div><dt id="total-records-label">已記錄筆數</dt><dd id="total-records"></dd></div>
+      </dl>
+    </section>
+    <div class="directory">
+      <aside class="sidebar" aria-labelledby="categories-title">
+        <h2 id="categories-title">工程分類</h2>
+        <div id="categories" class="categories"></div>
+      </aside>
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-header">
+          <div class="results-title">
+            <h2 id="results-title">採購品項</h2>
+            <p id="result-count" role="status"></p>
+          </div>
+          <label class="search">
+            <span class="visually-hidden">搜尋品項、規格或編號</span>
+            <input id="search" type="search" placeholder="搜尋品項、規格或編號" autocomplete="off">
+          </label>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th scope="col">品項</th><th scope="col">參考規格</th><th scope="col">單位</th><th scope="col" class="numeric">最近單價</th></tr>
+            </thead>
+            <tbody id="items"></tbody>
+          </table>
+        </div>
+        <p id="empty-results" class="empty" hidden>找不到符合的品項，請更換關鍵字或分類。</p>
+        <nav class="pagination" id="pagination" aria-label="品項分頁">
+          <button type="button" class="secondary" id="previous">上一頁</button>
+          <span id="page-number"></span>
+          <button type="button" class="secondary" id="next">下一頁</button>
+        </nav>
+      </section>
+    </div>
+  </main>
+  <dialog id="details" aria-labelledby="item-title">
+    <div class="dialog-header">
+      <div>
+        <p class="item-meta" id="item-meta"></p>
+        <h2 id="item-title"></h2>
+        <p class="spec" id="item-spec"></p>
+      </div>
+      <form method="dialog"><button type="submit" class="secondary">關閉</button></form>
+    </div>
+    <div class="dialog-body">
+      <h3>歷史單價</h3>
+      <p id="record-context"></p>
+      <div class="date-filters">
+        <label>起日<input id="from-date" type="date"></label>
+        <label>迄日<input id="to-date" type="date"></label>
+      </div>
+      <p id="history-status" class="quiet" role="status"></p>
+      <div class="table-wrapper">
+        <table id="history-table" hidden>
+          <thead><tr><th scope="col">日期</th><th scope="col">供應商</th><th scope="col" class="numeric">單價</th><th scope="col">備註</th><th scope="col" id="action-column"><span class="visually-hidden">操作</span></th></tr></thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+      <form id="record-form" class="record-form">
+        <h3>新增價格紀錄</h3>
+        <div class="form-grid">
+          <label>採購日期<input name="date" type="date" required></label>
+          <label>單價（NT$，未稅）<input name="price" type="number" min="0.01" max="999999999.99" step="0.01" inputmode="decimal" required></label>
+          <label>供應商<input name="supplier" maxlength="80" placeholder="選填"></label>
+          <label>備註<input name="note" maxlength="160" placeholder="選填，例如品牌與型號"></label>
+        </div>
+        <div class="save-row">
+          <button type="submit" class="primary">儲存紀錄</button>
+          <p id="save-status" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>
