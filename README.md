@@ -1,6 +1,6 @@
 # 睿洋採購歷史價格查詢
 
-[開啟 GitHub Pages](https://adonismis.github.io/ruiyang-procurement-prices/)
+[開啟 GitHub Pages](https://adonismis.github.io/Ruiyang-Procurement-Prices/)
 
 收錄 150 項機電與空調工程採購品項，分成空調主機與末端、通風與風管、配管與泵浦、電力與照明、消防與給排水、自控與保溫六類。品項包含編號、參考規格與計價單位。
 
