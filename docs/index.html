@@ -18,7 +18,11 @@
     </div>
   </header>
   <main class="shell">
-    <section class="records" aria-label="採購紀錄">
+    <section class="records" aria-labelledby="page-title">
+      <div class="records-heading">
+        <h1 id="page-title">採購歷史價格查詢</h1>
+        <button class="primary" id="add-record" type="button">新增紀錄</button>
+      </div>
       <div class="toolbar">
         <label class="search">
           <span class="visually-hidden">搜尋品項、型號或分類</span>
@@ -28,9 +32,8 @@
           <span class="visually-hidden">篩選案場</span>
           <select id="site-filter"><option value="">全部案場</option></select>
         </label>
-        <label class="date-filter">起日<input id="from-date" type="date"></label>
-        <label class="date-filter">迄日<input id="to-date" type="date"></label>
-        <button class="primary add" id="add-record" type="button">新增紀錄</button>
+        <label class="date-filter"><span>起日</span><input id="from-date" type="date"></label>
+        <label class="date-filter"><span>迄日</span><input id="to-date" type="date"></label>
       </div>
       <div class="record-status">
         <p id="result-count" role="status"></p>
